@@ -1,11 +1,5 @@
 # Sistem Inspeksi Proyek Konstruksi — Basis Data III
 
-> **Nama:** Muhammad Rafi Lazuardi &nbsp;|&nbsp; **NIM:** 230411100060 &nbsp;|&nbsp; **Kelas:** Basis Data — A
-> **Dosen Pengampu:** Meidya Koeshardianto, S.Si., M.T.
-> **Program Studi Teknik Informatika — Fakultas Teknik — Universitas Trunojoyo Madura — 2026**
-
-Aplikasi web (PHP/PWA) untuk mencatat hasil inspeksi pelaksanaan proyek konstruksi, dijalankan di **tiga node** yang masing-masing memiliki SQL Server sendiri dan saling bertukar perubahan secara otomatis melalui **Merge Replication bawaan SQL Server**.
-
 ---
 
 ## Daftar Isi
