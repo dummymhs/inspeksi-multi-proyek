@@ -1,0 +1,15 @@
+{
+  "name": "Inspeksi Proyek Konstruksi",
+  "short_name": "Inspeksi",
+  "description": "Aplikasi inspeksi proyek konstruksi offline-first dengan sinkronisasi",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f8fb",
+  "theme_color": "#059669",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

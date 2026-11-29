@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspeksi Proyek Konstruksi</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#059669">
+<meta name="description" content="Aplikasi inspeksi proyek konstruksi offline-first dengan sinkronisasi">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ============ Ikon (SVG sprite lokal, gaya Lucide) ============ -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M15 4h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2z"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-4.5-4.5L7 21"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.8v.7a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.7a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-hardhat" viewBox="0 0 24 24"><path d="M4 17h16M3 17a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2"/><path d="M5 17v-3a7 7 0 0 1 14 0v3"/><path d="M10 7.5V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.6a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 9a15 15 0 0 1 20 0"/><path d="M12 20h.01"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M5 12.6a10 10 0 0 1 5-2.5"/><path d="M2 9a15 15 0 0 1 4-2.6"/><path d="M15.5 10.2A10 10 0 0 1 19 12.6"/><path d="M12 20h.01"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 9 5-5 5 5"/><path d="M12 4v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/><path d="M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M21 12h-5l-2 3h-4l-2-3H3"/><path d="M5.5 5h13l2.5 7v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5.5v6c0 5 3.4 9 8 10.5 4.6-1.5 8-5.5 8-10.5v-6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L8 6.5H5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13.5" r="3.4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M18.5 18.5H7a5 5 0 0 1-.7-9.95"/><path d="M8.5 5.6A5 5 0 0 1 18 10a4 4 0 0 1 3 3.9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+  <symbol id="i-trending" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-hardhat"/></svg></span>
+      <span class="brand-text">
+        <strong>Inspeksi Konstruksi</strong>
+        <span>Site Management</span>
+      </span>
+    </div>
+
+    <nav class="nav" id="tabs" aria-label="Navigasi utama">
+      <button data-route="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-label">Dashboard</span></button>
+      <button data-route="inspeksi"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="nav-label">Inspeksi</span></button>
+      <button data-route="laporan"><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg><span class="nav-label">Laporan</span></button>
+      <button data-route="proyek"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="nav-label">Proyek</span></button>
+      <button data-route="tiang"><svg class="ic" aria-hidden="true"><use href="#i-map-pin"/></svg><span class="nav-label">Tiang</span></button>
+      <button data-route="galeri"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span class="nav-label">Galeri</span></button>
+      <button data-route="konflik"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span class="nav-label">Konflik</span></button>
+      <button data-route="pengaturan"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span class="nav-label">Pengaturan</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="side-card">
+        <svg class="ic ic-sm" aria-hidden="true"><use href="#i-shield"/></svg>
+        <div>
+          <b>Offline-first</b>
+          <span>Data tersimpan di perangkat, terkirim otomatis saat online.</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ KONTEN ============ -->
+  <div class="shell">
+
+    <header class="topbar">
+      <div class="bar">
+        <span id="netState" class="pill off" title="Status koneksi ke API">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="#i-wifi-off"/></svg>
+          <span data-pill-text>OFFLINE</span>
+        </span>
+        <span id="centState" class="pill" hidden></span>
+        <span id="pendingState" class="pill">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="#i-inbox"/></svg>
+          <span data-pill-text>Pending: 0</span>
+        </span>
+        <span id="lastSync" class="pill">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="#i-clock"/></svg>
+          <span data-pill-text>Belum sync</span>
+        </span>
+        <button id="syncBtn" class="btn btn-primary" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
+          Sinkronkan
+        </button>
+        <button id="conflictBtn" class="btn btn-ghost" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+          Konflik <span class="counter" id="conflictCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ================= 1. DASHBOARD ================= -->
+      <section id="view-dashboard" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Ringkasan aktivitas inspeksi, antrean sinkronisasi, dan konflik data pada perangkat ini.</p>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="statGrid"></div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Laporan Terbaru</h3>
+              <p>Lima laporan dengan pembaruan paling akhir.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-goto="laporan" type="button">
+              <svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg>
+              Lihat semua
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tiang</th><th>Hasil</th><th>Status</th><th></th></tr></thead>
+              <tbody id="dashRecent"><tr><td colspan="4" class="muted">Belum ada data.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Aksi Cepat</h3>
+              <p>Pintasan pekerjaan yang paling sering dilakukan pengawas.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chips">
+              <button class="btn btn-primary" data-goto="inspeksi" type="button">
+                <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>
+                Inspeksi Baru
+              </button>
+              <button class="btn btn-ghost" id="dashSync" type="button">
+                <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
+                Sinkronkan Sekarang
+              </button>
+              <button class="btn btn-ghost" data-goto="konflik" type="button">
+                <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+                Lihat Konflik
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= 2. INSPEKSI ================= -->
+      <section id="view-inspeksi" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Form Inspeksi</h2>
+            <p>Catat temuan lapangan. Data disimpan ke perangkat lebih dulu lalu dikirim saat online.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-body">
+
+            <div class="form-section">
+              <div class="form-section-title">
+                <svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>
+                Informasi Umum
+              </div>
+
+              <div class="field">
+                <label for="fSupervisor">Pengawas</label>
+                <select id="fSupervisor"></select>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="fProject">Proyek</label>
+                  <select id="fProject"></select>
+                </div>
+                <div class="field">
+                  <label for="fZona">Zona / Segmen</label>
+                  <select id="fZona"></select>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="fJenis">Jenis Inspeksi</label>
+                  <select id="fJenis">
+                    <option value="PONDASI">Pondasi</option>
+                    <option value="STRUKTUR">Struktur</option>
+                    <option value="K3">K3</option>
+                    <option value="FINISHING">Finishing</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fTiang">Lokasi Tiang</label>
+                  <input id="fTiang" placeholder="mis. T-07">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">
+                <svg class="ic" aria-hidden="true"><use href="#i-trending"/></svg>
+                Hasil &amp; Catatan
+              </div>
+
+              <div class="field">
+                <label for="fHasil">Hasil</label>
+                <select id="fHasil">
+                  <option value="OK">OK</option>
+                  <option value="PERLU_PERBAIKAN">Perlu Perbaikan</option>
+                  <option value="KRITIS">Kritis</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fCatatan">Catatan Umum</label>
+                <textarea id="fCatatan" placeholder="Deskripsi ringkas kondisi lapangan..."></textarea>
+              </div>
+
+              <div class="field">
+                <label for="fFoto">Foto (opsional)</label>
+                <input type="file" id="fFoto" accept="image/*" capture="environment">
+                <div class="hint">Foto langsung dari kamera perangkat, tersimpan lokal sampai terunggah.</div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">
+                <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
+                Checklist K3 &amp; Mutu
+              </div>
+              <div id="fChecklist"><span class="muted">Muat master checklist via Sinkronkan.</span></div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">
+                <svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>
+                Detail Temuan
+              </div>
+              <div id="fDetails"></div>
+              <button class="btn btn-ghost btn-sm" id="addDetail" type="button" style="margin-top:10px">
+                <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>
+                Tambah Temuan
+              </button>
+            </div>
+
+          </div>
+
+          <div class="card-foot">
+            <button id="saveBtn" class="btn btn-primary" type="button">
+              <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
+              Simpan (offline)
+            </button>
+            <button id="resetBtn" class="btn btn-ghost" type="button">
+              <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+              Reset
+            </button>
+            <p class="muted">Data disimpan di perangkat dulu (IndexedDB). Dikirim ke server saat online.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= 3. LAPORAN ================= -->
+      <section id="view-laporan" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Laporan</h2>
+            <p>Seluruh laporan inspeksi pada perangkat ini beserta status sinkronisasinya.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Daftar Laporan</h3>
+              <p>Gunakan filter untuk mempersempit daftar.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div>
+              <label for="rqSearch">Cari tiang</label>
+              <div class="input-icon">
+                <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="rqSearch" placeholder="mis. T-07">
+              </div>
+            </div>
+            <div>
+              <label for="rqStatus">Status</label>
+              <select id="rqStatus">
+                <option value="">Semua status</option>
+                <option>PENDING</option>
+                <option>SYNCED</option>
+                <option>CONFLICT</option>
+              </select>
+            </div>
+            <div>
+              <label for="rqHasil">Hasil</label>
+              <select id="rqHasil">
+                <option value="">Semua hasil</option>
+                <option>OK</option>
+                <option>PERLU_PERBAIKAN</option>
+                <option>KRITIS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Foto</th><th>Tiang</th><th>Hasil</th><th>Status</th><th></th></tr></thead>
+              <tbody id="reportRows"><tr><td colspan="5" class="muted">Belum ada data.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= 4. PROYEK ================= -->
+      <section id="view-proyek" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Proyek &amp; Zona</h2>
+            <p>Daftar proyek beserta pembagian zona/segmen yang tersinkron dari server.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Daftar Proyek</h3>
+              <p>Zona ditampilkan di bawah masing-masing proyek.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="projectList"><span class="muted">Belum ada data. Sinkronkan dulu.</span></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= 5. TIANG ================= -->
+      <section id="view-tiang" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Titik Tiang</h2>
+            <p>Lokasi tiang pancang beserta kondisi dan koordinat hasil inspeksi.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Daftar Tiang (Pile)</h3>
+              <p>Pencarian berdasarkan kode tiang.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div>
+              <label for="pileSearch">Cari kode tiang</label>
+              <div class="input-icon">
+                <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="pileSearch" placeholder="mis. T-">
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kode</th><th>Kondisi</th><th>Koordinat</th><th>Elevasi</th></tr></thead>
+              <tbody id="pileRows"><tr><td colspan="4" class="muted">Belum ada data.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= 6. GALERI ================= -->
+      <section id="view-galeri" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Galeri Foto</h2>
+            <p>Dokumentasi visual dari seluruh laporan inspeksi yang tersimpan di perangkat.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Foto Inspeksi</h3>
+              <p>Foto lokal bertanda PENDING akan diunggah saat perangkat online.</p>
+            </div>
+          </div>
+          <div class="gallery" id="gallery"><span class="muted">Belum ada foto.</span></div>
+        </section>
+      </section>
+
+      <!-- ================= 7. KONFLIK ================= -->
+      <section id="view-konflik" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Konflik Data</h2>
+            <p>Perubahan yang bertabrakan antar-node dan menunggu keputusan penyelesaian.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Menunggu Tinjauan</h3>
+              <p>Pilih versi data yang dipertahankan untuk setiap konflik.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="conflictList" class="muted">Tidak ada konflik.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= 8. PENGATURAN ================= -->
+      <section id="view-pengaturan" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Pengaturan</h2>
+            <p>Identitas perangkat, status sinkronisasi, dan isi basis data lokal.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Perangkat &amp; Sinkronisasi</h3>
+              <p>Kredensial perangkat dan status sinkronisasi terakhir.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kv">
+              <b>Device ID</b><span id="setDevice">-</span>
+              <b>Pengawas default</b><span id="setSup">-</span>
+              <b>Token terakhir</b><span id="setToken">-</span>
+              <b>Sync terakhir</b><span id="setLast">-</span>
+              <b>API base</b><span id="setApi">-</span>
+            </div>
+          </div>
+          <div class="card-foot">
+            <button id="setSync" class="btn btn-primary" type="button">
+              <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
+              Sinkronkan
+            </button>
+            <button class="btn btn-ghost" id="setMaster" type="button">
+              <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+              Muat Ulang Master
+            </button>
+            <button class="btn btn-danger" id="setClear" type="button">
+              <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>
+              Hapus Data Lokal
+            </button>
+          </div>
+          <div class="card-body" style="padding-top:0">
+            <p class="muted">"Muat Ulang Master" menarik ulang seluruh data dari server (token direset). "Hapus Data Lokal" mengosongkan database perangkat (termasuk perubahan yang belum terkirim).</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Sinkronisasi Node</h3>
+              <p>POS &rarr; Pusat, dilaporkan oleh sync agent pada server node ini.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kv">
+              <b>Peran node</b><span id="nodeRole">-</span>
+              <b>API pusat</b><span id="nodeCentral">-</span>
+              <b>Isi outbox</b><span id="nodeOutbox">-</span>
+              <b>Sync node terakhir</b><span id="nodeLast">-</span>
+              <b>Error terakhir</b><span id="nodeErr">-</span>
+            </div>
+            <p class="muted" style="margin-top:12px">Status ini berasal dari sync agent di server node ini, bukan dari browser. Outbox kosong berarti semua perubahan lokal sudah terkirim ke pusat.</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3>Isi Database Lokal</h3>
+              <p>Jumlah record per store pada IndexedDB perangkat ini.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="storeCounts" class="chips"></div>
+          </div>
+        </section>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/db.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js"></script>
+
+<!-- Badge peran node: PUBLISHER (pusat) / SUBSCRIBER (cabang) -->
+<div id="node-badge" hidden></div>
+<style>
+  #node-badge{position:fixed;bottom:14px;right:14px;z-index:9999;
+    padding:6px 14px;border-radius:20px;color:#fff;font:600 13px/1 sans-serif;
+    box-shadow:0 2px 8px rgba(0,0,0,.35);letter-spacing:.4px}
+</style>
+<script>
+fetch(`${API_BASE}/node_status.php`, {cache:'no-store'})
+  .then(r => r.json())
+  .then(d => {
+    const el = document.getElementById('node-badge');
+    const pub = d.role === 'CENTRAL';
+    el.textContent = (pub ? 'PUSAT · PUBLISHER' : 'CABANG · SUBSCRIBER')
+                   + (d.node_id ? ' · ' + d.node_id : '');
+    el.style.background = pub ? '#1d4ed8' : '#047857';
+    el.hidden = false;
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>

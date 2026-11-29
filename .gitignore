@@ -1,0 +1,18 @@
+# Data & log aplikasi (jangan ikut ter-publish)
+api/uploads/
+api/logs/
+api/*.lock
+uploads/
+logs/
+.backup/
+
+# Artefak build & backup
+*.bak
+*.zip
+*.rar
+
+# Editor / OS
+.vs/
+.idea/
+Thumbs.db
+.DS_Store
