@@ -1,16 +1,5 @@
 # Sistem Inspeksi Proyek Konstruksi — Basis Data III
 
----
-
-## Daftar Isi
-
-1. [Pendahuluan](#bab-i--pendahuluan)
-2. [Metodologi](#bab-ii--metodologi)
-3. [Implementasi](#bab-iii--implementasi)
-4. [Langkah Pemasangan](#langkah-pemasangan)
-
----
-
 ## BAB I — Pendahuluan
 
 ### Latar Belakang
